@@ -1,20 +1,31 @@
+
 from flask_sqlalchemy import SQLAlchemy
-# Carregando o SQLAlchemy em uma variável
+from datetime import datetime
+
+# Criando o banco de dados
 db = SQLAlchemy()
 
-# Criando uma classe para representar a entidade Games no banco
-class Post(db.Model):
-    # Definindo os atributos (colunas) da tabela
-    # Schema
+# Classe Usuario
+class Usuario(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    filename=db.Column(db.String(255),unique=True,nullable=False)
-    legenda = db.Column(db.String(150))
-    data_post = db.Column(db.Date)
-  
-    
-    # Inicializando as variáveis na classe (método construtor)
-    def __init__(self, filename, legenda,data_post):
-        self.filename=filename
-        self.legenda = legenda
-        self.data_post=data_post
-  
+    nome = db.Column(db.String(100), nullable=False)
+    email = db.Column(db.String(120), unique=True, nullable=False)
+    senha = db.Column(db.String(255), nullable=False)
+
+    # Relacionamento 1 para N com Post
+    posts = db.relationship('Post', backref='autor', lazy=True)
+
+
+# Classe Post
+class Post(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    imagem = db.Column(db.String(255), nullable=False)
+    legenda = db.Column(db.String(255), nullable=True)
+    data_criacao = db.Column(db.DateTime, default=datetime.utcnow)
+
+    # Chave estrangeira
+    usuario_id = db.Column(
+        db.Integer,
+        db.ForeignKey('usuario.id'),
+        nullable=False
+    )
